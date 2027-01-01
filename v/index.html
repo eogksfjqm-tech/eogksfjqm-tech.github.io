@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>위대한수학 강의 영상</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="위대한수학 강의 영상 보기">
+<meta property="og:description" content="누르면 유튜브 앱으로 열려요">
+<meta property="og:image" content="https://eogksfjqm-tech.github.io/v/card.png">
+<meta property="og:image:width" content="800"><meta property="og:image:height" content="400">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;background:#14352c;color:#f7f6ee;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;line-height:1.6;word-break:keep-all}
+main{width:100%;max-width:440px}
+h1{font-size:26px;line-height:1.35;margin-bottom:10px}
+p{color:#c3d6cd;font-size:16px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:17px;margin-top:20px;font:700 18px/1.3 inherit;font-family:inherit;text-align:center;text-decoration:none;background:#ffdd57;color:#14352c;cursor:pointer}
+.sub{background:transparent;color:#f7f6ee;border:1.5px solid #5d8577;font-size:16px;margin-top:10px;padding:14px}
+.help{margin-top:26px;padding-top:18px;border-top:1px solid #33594d;font-size:15px}
+.help b{color:#f7f6ee}
+textarea{width:100%;min-height:110px;margin-top:16px;padding:14px;border-radius:12px;border:0;font:16px/1.5 inherit;font-family:inherit;background:#f7f6ee;color:#14352c}
+#out{min-height:170px}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<section id="go" hidden>
+  <h1>유튜브 앱으로<br>여는 중이에요</h1>
+  <p>저절로 안 넘어가면 아래 버튼을 눌러 주세요.</p>
+  <a class="btn" id="app">유튜브 앱으로 열기</a>
+  <a class="btn sub" id="web">여기에서 그냥 보기</a>
+  <div class="help" id="help">
+    <p><b>그래도 안 열리면</b></p>
+    <p id="how"></p>
+    <p style="margin-top:10px">댓글은 유튜브에 로그인되어 있어야 달 수 있어요.</p>
+  </div>
+</section>
+<section id="make" hidden>
+  <h1>카톡용 링크 만들기</h1>
+  <p>유튜브 링크를 붙여 넣으세요. 여러 개도 한 번에 돼요.</p>
+  <textarea id="in" aria-label="유튜브 링크" placeholder="https://youtu.be/..."></textarea>
+  <textarea id="out" aria-label="카톡으로 보낼 글" readonly hidden></textarea>
+  <button class="btn" id="copy" hidden>복사하기</button>
+</section>
+</main>
+<script>
+var ID=/^[\w-]{11}$/, $=function(i){return document.getElementById(i)};
+function find(s){ // 유튜브 주소 모양에서 영상 ID와 시작 시각 찾기
+  var m=s.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/live\/|\/embed\/|\/video\/)([\w-]{11})(?![\w-])/); if(!m) return null;
+  var t=s.match(/[?&](?:t|start)=(?:(\d+)h)?(?:(\d+)m)?(\d+)?s?(?![\w])/);
+  return {id:m[1],t:t?(+t[1]||0)*3600+(+t[2]||0)*60+(+t[3]||0):0};
+}
+var q=new URLSearchParams(location.search), v=q.get('v')||'', t=parseInt(q.get('t'),10)||0;
+if(ID.test(v)){
+  var ua=navigator.userAgent, kakao=/KAKAOTALK/i.test(ua), android=/Android/i.test(ua), ios=/iPhone|iPad|iPod/i.test(ua);
+  var path='www.youtube.com/watch?v='+v+(t?'&t='+t+'s':''), url='https://'+path;
+  var app=kakao?'kakaotalk://web/openExternal?url='+encodeURIComponent(url)
+    :android?'intent://'+path+'#Intent;scheme=https;package=com.google.android.youtube;S.browser_fallback_url='+encodeURIComponent(url)+';end'
+    :ios?'youtube://'+path:url;
+  $('app').href=app; $('web').href=url; $('go').hidden=false;
+  $('how').textContent=ios?'화면의 공유 버튼을 누르고 Safari로 열어 주세요.':'화면의 더보기(⋮)를 누르고 "다른 브라우저로 열기"를 골라 주세요.';
+  if(!kakao) $('help').hidden=true;
+  if(kakao||android) location.href=app; else if(!ios) location.replace(url);
+  else location.href=app;
+}else{
+  $('make').hidden=false;
+  $('in').addEventListener('input',function(){
+    var L=this.value.split(/\s+/).map(find).filter(Boolean).map(function(x){return location.origin+location.pathname.replace(/index\.html$/,'')+'?v='+x.id+(x.t?'&t='+x.t:'')});
+    $('out').hidden=$('copy').hidden=!L.length; $('copy').textContent='복사하기';
+    $('out').value='📺 강의 영상이에요. 누르면 유튜브 앱으로 열려요!\n\n'+L.join('\n')+'\n\n다 보고 댓글로 "이름 영상보강 완료" 남겨 주세요 :)';
+  });
+  $('copy').addEventListener('click',function(){
+    var b=this,done=function(){b.textContent='복사됐어요! 카톡에 붙여 넣으세요'};
+    $('out').focus();$('out').select();
+    if(navigator.clipboard) navigator.clipboard.writeText($('out').value).then(done,function(){document.execCommand('copy');done()}); else{document.execCommand('copy');done()}
+  });
+}
+</script>
+</body>
+</html>
